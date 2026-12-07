@@ -1,0 +1,2888 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4361EE" />
+  <meta name="description" content="PintarPlay - Aplikasi permainan pendidikan kanak-kanak dwibahasa (BM & EN), bebas iklan dan boleh dimainkan secara offline." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PintarPlay" />
+  <title>PintarPlay — Belajar Sambil Bermain</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%234361EE'/%3E%3Ctext x='50' y='67' font-size='54' text-anchor='middle'%3E%E2%AD%90%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #F4F8FF;
+      --surface: #FFFFFF;
+      --surface-soft: #EEF3FF;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --border: #DCE6F7;
+      --primary: #4361EE;
+      --primary-dark: #334BC7;
+      --secondary: #FF6B6B;
+      --accent: #FFB703;
+      --success: #10B981;
+      --purple: #8B5CF6;
+      --teal: #14B8A6;
+      --pink: #EC4899;
+      --shadow: 0 8px 24px rgba(30, 41, 59, 0.08);
+      --radius: 22px;
+      --radius-sm: 14px;
+      --nav-height: 74px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-soft: #273449;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: #334155;
+      --primary: #6382FF;
+      --primary-dark: #4F6EF7;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Fredoka", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-height) + 22px);
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+    }
+
+    /* HEADER */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      margin-bottom: 16px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4361EE, #8B5CF6);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(67, 97, 238, 0.3);
+    }
+
+    .brand-meta {
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pro-pill {
+      background: linear-gradient(135deg, #FFB703, #FB8500);
+      color: #1E293B;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .star-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .star-counter strong {
+      color: #D97706;
+      font-size: 14px;
+    }
+
+    [data-theme="dark"] .star-counter strong {
+      color: #FBBF24;
+    }
+
+    .timer-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(239, 68, 68, 0.14);
+      color: #EF4444;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .timer-pill.active {
+      display: inline-flex;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      min-width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 0 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* HERO BANNER */
+    .hero-card {
+      background: linear-gradient(135deg, #4361EE 0%, #6D4AFF 60%, #9D4EDD 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(67, 97, 238, 0.25);
+    }
+
+    .hero-card::after {
+      content: "✨";
+      position: absolute;
+      right: 16px;
+      top: 12px;
+      font-size: 40px;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0 0 4px;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 13.5px;
+      opacity: 0.93;
+      line-height: 1.4;
+      max-width: 88%;
+    }
+
+    .hero-upgrade-bar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .hero-upgrade-btn {
+      background: #FFB703;
+      color: #1E293B;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* VIEWS */
+    .view {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* MODULE GRID */
+    .section-heading {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 6px 2px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 152px;
+    }
+
+    .game-card:active {
+      transform: scale(0.96);
+    }
+
+    .game-card.locked {
+      opacity: 0.92;
+      border-style: dashed;
+    }
+
+    .game-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-free {
+      background: rgba(16, 185, 129, 0.15);
+      color: #059669;
+    }
+
+    [data-theme="dark"] .badge-free {
+      color: #34D399;
+    }
+
+    .badge-pro {
+      background: linear-gradient(135deg, #FFB703, #FB8500);
+      color: #1E293B;
+    }
+
+    .game-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .game-title {
+      font-size: 15px;
+      font-weight: 900;
+      margin: 0 0 4px;
+      line-height: 1.2;
+    }
+
+    .game-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    /* GAMEPLAY STAGE */
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-back {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .mode-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .mode-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .prompt-banner {
+      background: var(--surface-soft);
+      border-radius: 18px;
+      padding: 16px 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .prompt-text {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .speak-btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+    }
+
+    .speak-btn:active {
+      transform: scale(0.95);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .option-card {
+      border: 3px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 20px;
+      min-height: 92px;
+      font-size: 36px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .option-card:active {
+      transform: scale(0.95);
+    }
+
+    .option-card.correct {
+      border-color: #10B981;
+      background: rgba(16, 185, 129, 0.18);
+      animation: popWin 0.35s ease;
+    }
+
+    .option-card.wrong {
+      border-color: #EF4444;
+      background: rgba(239, 68, 68, 0.14);
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes popWin {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .feedback-bar {
+      min-height: 30px;
+      margin-top: 14px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    /* MATH VISUALS */
+    .math-visual {
+      font-size: 28px;
+      line-height: 1.5;
+      letter-spacing: 2px;
+      margin: 6px 0;
+      word-break: break-word;
+    }
+
+    .math-equation {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    /* MEMORY GRID */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .memory-card {
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: linear-gradient(135deg, #4361EE, #6D4AFF);
+      color: #FFFFFF;
+      font-size: 34px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+
+    .memory-card.flipped,
+    .memory-card.matched {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .memory-card.matched {
+      border-color: #10B981;
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .memory-label {
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* SPELLING GAME */
+    .spell-picture {
+      font-size: 64px;
+      line-height: 1;
+      margin: 4px 0;
+    }
+
+    .spell-slots {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .spell-slot {
+      width: 48px;
+      height: 54px;
+      border-radius: 14px;
+      border: 3px dashed var(--border);
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .spell-slot.filled {
+      border-style: solid;
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .spell-letters {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .letter-tile {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #FFB703, #FB8500);
+      color: #1E293B;
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(180, 83, 9, 0.35);
+    }
+
+    .letter-tile:disabled {
+      opacity: 0.28;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .spell-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    /* DOODLE CANVAS */
+    .doodle-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .color-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-dot.active {
+      border-color: var(--text);
+      transform: scale(1.12);
+    }
+
+    .canvas-wrap {
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #FFFFFF;
+      touch-action: none;
+      margin-bottom: 12px;
+    }
+
+    #doodleCanvas {
+      display: block;
+      width: 100%;
+      height: 320px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .doodle-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* STICKERS */
+    .stickers-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .sticker-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 6px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+
+    .sticker-card:active {
+      transform: scale(0.94);
+    }
+
+    .sticker-card.locked {
+      opacity: 0.55;
+      filter: grayscale(0.85);
+    }
+
+    .sticker-emoji {
+      font-size: 34px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .sticker-name {
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .sticker-req {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    /* PARENT ZONE */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 0;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #FFB703, #FB8500);
+      color: #1E293B;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #EF4444;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .timer-opt {
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .timer-opt.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-stack {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .helper-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin: 8px 0 0;
+    }
+
+    /* BOTTOM NAVIGATION */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--nav-height);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 40;
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 10px;
+      gap: 6px;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-item .nav-ico {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .nav-item.active {
+      background: var(--surface-soft);
+      color: var(--primary);
+    }
+
+    /* MODALS & OVERLAYS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .pro-feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 16px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .pro-feature-list li {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      padding: 9px 11px;
+      border-radius: 12px;
+    }
+
+    /* BREAK TIME LOCK SCREEN */
+    .break-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #1E1B4B, #312E81, #1E293B);
+      color: #FFFFFF;
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .break-overlay.open {
+      display: flex;
+    }
+
+    .break-emoji {
+      font-size: 76px;
+      margin-bottom: 12px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 100;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 380px) {
+      .stickers-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .game-title {
+        font-size: 14px;
+      }
+      .option-card {
+        min-height: 82px;
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-avatar" aria-hidden="true">⭐</div>
+        <div class="brand-meta">
+          <div class="brand-name">
+            <span id="childNameHeader">Adik Pintar</span>
+            <span id="proBadgeHeader" class="pro-pill" style="display:none;">PRO</span>
+          </div>
+          <div class="star-counter">
+            <span>⭐ <strong id="starCountHeader">0</strong></span>
+            <span id="timerPill" class="timer-pill">⏱ <span id="timerDisplay">00:00</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="soundToggleBtn" class="icon-btn" type="button" aria-label="Sound">🔊</button>
+        <button id="langToggleBtn" class="icon-btn" type="button">BM</button>
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Theme">🌙</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: HOME (GAME HUB) -->
+    <main id="viewHome" class="view active">
+      <section class="hero-card">
+        <h1 class="hero-title" data-i18n="heroTitle">Jom Belajar Sambil Bermain!</h1>
+        <p class="hero-sub" data-i18n="heroSub">100% bebas iklan, selamat untuk anak, dan boleh dimainkan secara offline.</p>
+        <div id="heroUpgradeBar" class="hero-upgrade-bar">
+          <span data-i18n="heroUpgradeText">Buka 4 game Pro, Album Penuh & Sijil Anak!</span>
+          <button id="openProFromHero" class="hero-upgrade-btn" type="button" data-i18n="upgradeBtn">Buka Pro</button>
+        </div>
+      </section>
+
+      <div class="section-heading">
+        <span data-i18n="chooseGame">Pilih Permainan</span>
+      </div>
+
+      <div id="gamesGrid" class="games-grid"></div>
+    </main>
+
+    <!-- VIEW 2: ACTIVE GAMEPLAY STAGE -->
+    <section id="viewStage" class="view">
+      <div class="stage-header">
+        <button id="backToHomeBtn" class="btn-back" type="button">← <span data-i18n="back">Kembali</span></button>
+        <strong id="stageTitle">Game</strong>
+      </div>
+      <div id="stageContent" class="stage-box"></div>
+    </section>
+
+    <!-- VIEW 3: STICKER ALBUM -->
+    <section id="viewStickers" class="view">
+      <div class="section-heading">
+        <span data-i18n="stickerAlbum">Album Pelekat Saya</span>
+        <span id="stickerProgressText" style="font-size:13px; color:var(--text-muted);">0 / 16</span>
+      </div>
+      <p class="helper-note" style="margin:0 0 12px;" data-i18n="stickerHint">Kumpul bintang daripada permainan untuk membuka pelekat comel!</p>
+      <div id="stickersGrid" class="stickers-grid"></div>
+    </section>
+
+    <!-- VIEW 4: PARENT ZONE & PRO -->
+    <section id="viewParent" class="view">
+      <!-- Parent Gate Locked State -->
+      <div id="parentGateBox" class="panel-card" style="text-align:center;">
+        <div style="font-size:46px; margin-bottom:6px;">🔒</div>
+        <h2 class="panel-title" style="justify-content:center;" data-i18n="parentGateTitle">Zon Ibu Bapa</h2>
+        <p class="helper-note" data-i18n="parentGateDesc">Jawab soalan mudah ini untuk memastikan anda ialah ibu bapa:</p>
+        <div id="parentMathQuestion" style="font-size:28px; font-weight:900; color:var(--primary); margin:14px 0;">6 × 7 = ?</div>
+        <div class="input-row" style="max-width:280px; margin:0 auto;">
+          <input id="parentMathInput" class="text-input" type="number" inputmode="numeric" placeholder="?" />
+          <button id="parentMathSubmit" class="btn-primary" type="button" data-i18n="unlock">Buka</button>
+        </div>
+        <button id="parentMathRefresh" class="btn-secondary" type="button" style="margin-top:10px;" data-i18n="newQuestion">Soalan Lain</button>
+      </div>
+
+      <!-- Parent Unlocked Dashboard -->
+      <div id="parentDashboard" style="display:none;">
+        <!-- Pro Status & Unlock -->
+        <div class="panel-card">
+          <h2 class="panel-title">👑 <span data-i18n="proStatusTitle">Status PintarPlay Pro</span></h2>
+          <p id="proStatusDesc" class="helper-note" style="margin-top:0;"></p>
+          <div id="proUnlockSection">
+            <div class="input-row">
+              <input id="licenseInputParent" class="text-input" type="text" placeholder="PINTAR-XXXX-XX" autocapitalize="characters" />
+              <button id="activateCodeParentBtn" class="btn-primary" type="button" data-i18n="activate">Aktifkan</button>
+            </div>
+            <div class="btn-stack">
+              <button id="buyProParentBtn" class="btn-gold" type="button">💳 <span data-i18n="getProCode">Dapatkan Kod Pro Sekarang</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Child Profile & Progress -->
+        <div class="panel-card">
+          <h2 class="panel-title">📊 <span data-i18n="progressTitle">Laporan Kemajuan Anak</span></h2>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div id="statStars" class="stat-val">0</div>
+              <div class="stat-lbl" data-i18n="statStars">Jumlah Bintang</div>
+            </div>
+            <div class="stat-box">
+              <div id="statCorrect" class="stat-val">0</div>
+              <div class="stat-lbl" data-i18n="statCorrect">Jawapan Betul</div>
+            </div>
+            <div class="stat-box">
+              <div id="statAccuracy" class="stat-val">0%</div>
+              <div class="stat-lbl" data-i18n="statAccuracy">Ketepatan</div>
+            </div>
+            <div class="stat-box">
+              <div id="statFav" class="stat-val" style="font-size:15px;">-</div>
+              <div class="stat-lbl" data-i18n="statFav">Modul Kegemaran</div>
+            </div>
+          </div>
+          <label style="font-size:13px; font-weight:800;" data-i18n="childNameLabel">Nama Anak:</label>
+          <div class="input-row">
+            <input id="childNameInput" class="text-input" type="text" maxlength="24" />
+            <button id="saveChildNameBtn" class="btn-primary" type="button" data-i18n="save">Simpan</button>
+          </div>
+          <div class="btn-stack">
+            <button id="downloadCertBtn" class="btn-secondary" type="button">🏅 <span data-i18n="downloadCert">Muat Turun Sijil Pencapaian (PRO)</span></button>
+          </div>
+        </div>
+
+        <!-- Screen Time Limit -->
+        <div class="panel-card">
+          <h2 class="panel-title">⏱ <span data-i18n="timerTitle">Had Masa Skrin (PRO)</span></h2>
+          <p class="helper-note" style="margin:0 0 10px;" data-i18n="timerDesc">Tetapkan had masa bermain. Skrin rehat akan muncul secara automatik apabila masa tamat.</p>
+          <div class="timer-grid">
+            <button class="timer-opt" data-mins="0" type="button" data-i18n="timerOff">Tutup</button>
+            <button class="timer-opt" data-mins="10" type="button">10m</button>
+            <button class="timer-opt" data-mins="15" type="button">15m</button>
+            <button class="timer-opt" data-mins="30" type="button">30m</button>
+          </div>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="panel-card">
+          <h2 class="panel-title">💾 <span data-i18n="backupTitle">Sandaran & Pulihkan Data (JSON)</span></h2>
+          <p class="helper-note" style="margin:0 0 10px;" data-i18n="backupDesc">Simpan rekod bintang & status Pro untuk dipindahkan ke telefon lain.</p>
+          <div class="btn-stack">
+            <button id="exportJsonBtn" class="btn-secondary" type="button">⬇️ <span data-i18n="exportJson">Eksport Backup (.json)</span></button>
+            <button id="importJsonTrigger" class="btn-secondary" type="button">⬆️ <span data-i18n="importJson">Import Backup (.json)</span></button>
+            <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
+            <button id="resetProgressBtn" class="btn-danger" type="button">🗑️ <span data-i18n="resetData">Set Semula Kemajuan</span></button>
+          </div>
+        </div>
+
+        <button id="lockParentBtn" class="btn-secondary" type="button" style="width:100%;">🔒 <span data-i18n="lockParent">Kunci Zon Ibu Bapa</span></button>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" data-nav="home" type="button">
+        <span class="nav-ico">🎮</span>
+        <span data-i18n="navPlay">Main</span>
+      </button>
+      <button class="nav-item" data-nav="stickers" type="button">
+        <span class="nav-ico">🌟</span>
+        <span data-i18n="navStickers">Pelekat</span>
+      </button>
+      <button class="nav-item" data-nav="parent" type="button">
+        <span class="nav-ico">🔒</span>
+        <span data-i18n="navParent">Ibu Bapa</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- PRO UPGRADE MODAL -->
+  <div id="proModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">👑 <span data-i18n="proModalTitle">Naik Taraf PintarPlay Pro</span></h3>
+        <button id="closeProModal" class="close-x" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="helper-note" style="margin-top:0;" data-i18n="proModalSub">Bayaran sekali sahaja. Tiada langganan bulanan. 100% bebas iklan & offline!</p>
+      <ul class="pro-feature-list">
+        <li>➕ <span data-i18n="proFeat1">Matematik Ria (Tambah & Tolak Visual)</span></li>
+        <li>🦁 <span data-i18n="proFeat2">Memori Haiwan (Latih Ingatan BM & EN)</span></li>
+        <li>🔤 <span data-i18n="proFeat3">Eja & Baca (Susun Huruf Bergambar)</span></li>
+        <li>🎨 <span data-i18n="proFeat4">Papan Lukis Ceria + Simpan Gambar PNG</span></li>
+        <li>⏱️ <span data-i18n="proFeat5">Had Masa Skrin + 16 Pelekat + Sijil Anak</span></li>
+      </ul>
+
+      <div class="btn-stack">
+        <a id="payLinkMY" class="btn-gold" href="#" target="_blank" rel="noopener noreferrer">
+          🇲🇾 <span id="payTextMY">Beli Kod Pro (RM19 — Malaysia)</span>
+        </a>
+        <a id="payLinkGlobal" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+          🌍 <span id="payTextGlobal">Buy Pro Key ($5 — Global)</span>
+        </a>
+        <a id="payLinkWA" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+          💬 <span data-i18n="buyViaWA">Beli / Tanya via WhatsApp</span>
+        </a>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+      <label style="font-size:13px; font-weight:800;" data-i18n="haveCodeLabel">Sudah ada Kod Buka Kunci?</label>
+      <div class="input-row">
+        <input id="licenseInputModal" class="text-input" type="text" placeholder="PINTAR-XXXX-XX" autocapitalize="characters" />
+        <button id="activateCodeModalBtn" class="btn-primary" type="button" data-i18n="activate">Aktifkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BREAK TIME OVERLAY -->
+  <div id="breakOverlay" class="break-overlay">
+    <div class="break-emoji">🌙✨</div>
+    <h2 style="font-size:28px; margin:0 0 8px;" data-i18n="breakTitle">Masa Bermain Sudah Tamat!</h2>
+    <p style="max-width:340px; opacity:0.9; line-height:1.5; margin:0 0 22px;" data-i18n="breakSub">Hebat hari ini! Jom rehatkan mata, minum air, atau bermain di luar dahulu.</p>
+    <button id="breakUnlockBtn" class="btn-gold" style="max-width:260px;" type="button">🔒 <span data-i18n="parentUnlockBreak">Buka Kunci (Ibu Bapa)</span></button>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       KONFIGURASI PEMILIK APP (UBAH PAUTAN PEMBAYARAN & HARGA DI SINI)
+       ========================================================================= */
+    const APP_CONFIG = {
+      appName: "PintarPlay",
+      priceMY: "RM19",
+      priceUSD: "$5",
+      // Tukar pautan di bawah dengan pautan ToyyibPay / Billplz / Gumroad anda
+      paymentUrlMY: "https://toyyibpay.com/PINTARPLAY-PRO",
+      paymentUrlGlobal: "https://gumroad.com/l/pintarplay-pro",
+      // Tukar nombor WhatsApp anda (format 601xxxxxxxx tanpa tanda +)
+      whatsappNumber: "60123456789",
+      // Garam rahsia pengesahan kod (JANGAN ubah selepas menjual kod kepada pembeli)
+      secretSalt: "PINTAR2026",
+      // Kod ujian pantas (boleh dibuang atau ditukar sebelum pelancaran rasmi)
+      demoCodes: ["PINTAR-PRO2026"]
+    };
+
+    /* =========================================================================
+       KAMUS DWIBAHASA (BM & EN) — TUKAR SERTA-MERTA TANPA MUAT SEMULA
+       ========================================================================= */
+    const I18N = {
+      ms: {
+        heroTitle: "Jom Belajar Sambil Bermain!",
+        heroSub: "100% bebas iklan, selamat untuk anak, dan boleh dimainkan secara offline.",
+        heroUpgradeText: "Buka 4 game Pro, Album Penuh & Sijil Anak!",
+        upgradeBtn: "Buka Pro",
+        chooseGame: "Pilih Permainan",
+        back: "Kembali",
+        navPlay: "Main",
+        navStickers: "Pelekat",
+        navParent: "Ibu Bapa",
+        free: "PERCUMA",
+        pro: "PRO",
+        stickerAlbum: "Album Pelekat Saya",
+        stickerHint: "Kumpul bintang daripada permainan untuk membuka pelekat comel!",
+        parentGateTitle: "Zon Ibu Bapa",
+        parentGateDesc: "Jawab soalan mudah ini untuk memastikan anda ialah ibu bapa:",
+        unlock: "Buka",
+        newQuestion: "Soalan Lain",
+        wrongGate: "Jawapan tidak tepat. Cuba lagi!",
+        proStatusTitle: "Status PintarPlay Pro",
+        proActiveDesc: "Tahniah! Versi Pro aktif sepenuhnya pada peranti ini. Semua 6 permainan, album penuh, had masa skrin & sijil telah dibuka.",
+        proFreeDesc: "Anda sedang menggunakan Versi Percuma (2 permainan teras). Masukkan Kod Buka Kunci untuk membuka semua ciri Pro.",
+        activate: "Aktifkan",
+        getProCode: "Dapatkan Kod Pro Sekarang",
+        progressTitle: "Laporan Kemajuan Anak",
+        statStars: "Jumlah Bintang",
+        statCorrect: "Jawapan Betul",
+        statAccuracy: "Ketepatan",
+        statFav: "Modul Kegemaran",
+        childNameLabel: "Nama Anak:",
+        save: "Simpan",
+        savedName: "Nama anak disimpan!",
+        downloadCert: "Muat Turun Sijil Pencapaian (PRO)",
+        timerTitle: "Had Masa Skrin (PRO)",
+        timerDesc: "Tetapkan had masa bermain. Skrin rehat akan muncul secara automatik apabila masa tamat.",
+        timerOff: "Tutup",
+        timerSetToast: "Had masa skrin ditetapkan: ",
+        timerOffToast: "Had masa skrin dimatikan.",
+        backupTitle: "Sandaran & Pulihkan Data (JSON)",
+        backupDesc: "Simpan rekod bintang & status Pro untuk dipindahkan ke telefon lain.",
+        exportJson: "Eksport Backup (.json)",
+        importJson: "Import Backup (.json)",
+        resetData: "Set Semula Kemajuan",
+        lockParent: "Kunci Zon Ibu Bapa",
+        proModalTitle: "Naik Taraf PintarPlay Pro",
+        proModalSub: "Bayaran sekali sahaja. Tiada langganan bulanan. 100% bebas iklan & offline!",
+        proFeat1: "Matematik Ria (Tambah & Tolak Visual)",
+        proFeat2: "Memori Haiwan (Latih Ingatan BM & EN)",
+        proFeat3: "Eja & Baca (Susun Huruf Bergambar)",
+        proFeat4: "Papan Lukis Ceria + Simpan Gambar PNG",
+        proFeat5: "Had Masa Skrin + 16 Pelekat + Sijil Anak",
+        buyViaWA: "Beli / Tanya via WhatsApp",
+        haveCodeLabel: "Sudah ada Kod Buka Kunci?",
+        codeSuccess: "🎉 PintarPlay Pro berjaya diaktifkan!",
+        codeInvalid: "Kod tidak sah. Semak semula ejaan kod anda.",
+        breakTitle: "Masa Bermain Sudah Tamat!",
+        breakSub: "Hebat hari ini! Jom rehatkan mata, minum air, atau bermain di luar dahulu.",
+        parentUnlockBreak: "Buka Kunci (Ibu Bapa)",
+        listenBtn: "Dengar Suara",
+        praiseList: ["Hebat!", "Pandai sangat!", "Syabas!", "Cemerlang!", "Betul!"],
+        tryAgain: "Cuba lagi ya! 😊",
+        exportSuccess: "Fail sandaran JSON berjaya dimuat turun!",
+        importSuccess: "Data berjaya dipulihkan!",
+        importError: "Fail JSON tidak sah.",
+        resetConfirm: "Adakah anda pasti mahu memadam rekod bintang dan kemajuan anak? (Status Pro dikekalkan)",
+        resetDone: "Kemajuan telah diset semula.",
+        proOnlyToast: "Ciri ini khas untuk versi PRO 👑",
+        needStars: "Perlukan {n} ⭐",
+        unlocked: "Terbuka!",
+        // Games Meta
+        gAbcTitle: "Huruf & Nombor",
+        gAbcDesc: "Kenal ABC & 123 dengan audio",
+        gColorTitle: "Warna & Bentuk",
+        gColorDesc: "Teka warna & bentuk ceria",
+        gMathTitle: "Matematik Ria",
+        gMathDesc: "Kira buah tambah & tolak",
+        gMemTitle: "Memori Haiwan",
+        gMemDesc: "Padankan kad haiwan comel",
+        gSpellTitle: "Eja & Baca",
+        gSpellDesc: "Susun huruf jadi perkataan",
+        gDrawTitle: "Papan Lukis",
+        gDrawDesc: "Lukis bebas & simpan PNG",
+        // Game Specific
+        findLetter: "Cari huruf {x}!",
+        findNumber: "Cari nombor {x}!",
+        modeColors: "Warna",
+        modeShapes: "Bentuk",
+        findColor: "Mana satu warna {x}?",
+        findShape: "Mana satu bentuk {x}?",
+        easy: "Mudah (1-5)",
+        medium: "Sederhana (1-10)",
+        moves: "Langkah",
+        playAgain: "Main Lagi",
+        memWin: "Tahniah! Semua haiwan berjaya dipadankan! (+3 ⭐)",
+        clearWord: "Padam",
+        nextWord: "Perkataan Lain",
+        spellPrompt: "Eja gambar ini:",
+        eraser: "Pemadam",
+        clearCanvas: "Padam Semua",
+        savePng: "Simpan PNG",
+        savedPng: "Lukisan berjaya disimpan!",
+        certReady: "Sijil pencapaian berjaya dimuat turun!",
+        certHeading: "SIJIL PENCAPAIAN",
+        certSub: "Dianugerahkan kepada anak bijak",
+        certEarned: "Kerana berjaya mengumpul",
+        certStarsWord: "Bintang Pintar",
+        payMyLabel: "Beli Kod Pro ({p} — Malaysia)",
+        payGlobalLabel: "Buy Pro Key ({p} — Global)",
+        waMessage: "Hai, saya ingin mendapatkan Kod Buka Kunci PintarPlay Pro."
+      },
+      en: {
+        heroTitle: "Learn & Play Together!",
+        heroSub: "100% ad-free, kid-safe, and works completely offline anywhere.",
+        heroUpgradeText: "Unlock 4 Pro games, Full Album & Certificate!",
+        upgradeBtn: "Go Pro",
+        chooseGame: "Choose a Game",
+        back: "Back",
+        navPlay: "Play",
+        navStickers: "Stickers",
+        navParent: "Parents",
+        free: "FREE",
+        pro: "PRO",
+        stickerAlbum: "My Sticker Album",
+        stickerHint: "Collect stars from games to unlock adorable stickers!",
+        parentGateTitle: "Parent Zone",
+        parentGateDesc: "Solve this quick question to confirm you are a parent:",
+        unlock: "Unlock",
+        newQuestion: "New Question",
+        wrongGate: "Incorrect answer. Please try again!",
+        proStatusTitle: "PintarPlay Pro Status",
+        proActiveDesc: "Awesome! Pro version is fully active on this device. All 6 games, full sticker album, screen timer & certificates are unlocked.",
+        proFreeDesc: "You are on the Free Version (2 core games). Enter an Unlock Code to unlock all Pro features.",
+        activate: "Activate",
+        getProCode: "Get Pro Unlock Code",
+        progressTitle: "Child Progress Report",
+        statStars: "Total Stars",
+        statCorrect: "Correct Answers",
+        statAccuracy: "Accuracy",
+        statFav: "Favorite Module",
+        childNameLabel: "Child's Name:",
+        save: "Save",
+        savedName: "Child's name saved!",
+        downloadCert: "Download Achievement Certificate (PRO)",
+        timerTitle: "Screen Time Limit (PRO)",
+        timerDesc: "Set a play timer. A friendly rest screen appears automatically when time is up.",
+        timerOff: "Off",
+        timerSetToast: "Screen timer set: ",
+        timerOffToast: "Screen timer turned off.",
+        backupTitle: "Backup & Restore Data (JSON)",
+        backupDesc: "Export stars & Pro status to transfer to another device.",
+        exportJson: "Export Backup (.json)",
+        importJson: "Import Backup (.json)",
+        resetData: "Reset Progress",
+        lockParent: "Lock Parent Zone",
+        proModalTitle: "Upgrade to PintarPlay Pro",
+        proModalSub: "One-time payment. No monthly subscriptions. 100% ad-free & offline!",
+        proFeat1: "Fun Math (Visual Addition & Subtraction)",
+        proFeat2: "Animal Memory (Bilingual Memory Match)",
+        proFeat3: "Spell & Read (Picture Phonics Builder)",
+        proFeat4: "Creative Doodle Board + Save PNG",
+        proFeat5: "Screen Timer + 16 Stickers + Certificate",
+        buyViaWA: "Buy / Ask via WhatsApp",
+        haveCodeLabel: "Already have an Unlock Code?",
+        codeSuccess: "🎉 PintarPlay Pro successfully activated!",
+        codeInvalid: "Invalid code. Please check your code spelling.",
+        breakTitle: "Playtime Is Over!",
+        breakSub: "Great job today! Time to rest your eyes, drink water, or play outside.",
+        parentUnlockBreak: "Parent Unlock",
+        listenBtn: "Listen",
+        praiseList: ["Awesome!", "Great job!", "Super smart!", "Fantastic!", "Well done!"],
+        tryAgain: "Try again! 😊",
+        exportSuccess: "JSON backup file downloaded!",
+        importSuccess: "Data successfully restored!",
+        importError: "Invalid JSON backup file.",
+        resetConfirm: "Are you sure you want to reset stars and progress? (Pro status stays active)",
+        resetDone: "Progress has been reset.",
+        proOnlyToast: "This feature is for PRO users 👑",
+        needStars: "Needs {n} ⭐",
+        unlocked: "Unlocked!",
+        // Games Meta
+        gAbcTitle: "ABC & 123",
+        gAbcDesc: "Learn letters & numbers",
+        gColorTitle: "Colors & Shapes",
+        gColorDesc: "Match bright colors & shapes",
+        gMathTitle: "Fun Math",
+        gMathDesc: "Visual fruit add & subtract",
+        gMemTitle: "Animal Memory",
+        gMemDesc: "Match cute animal pairs",
+        gSpellTitle: "Spell & Read",
+        gSpellDesc: "Build words with tiles",
+        gDrawTitle: "Doodle Board",
+        gDrawDesc: "Draw freely & save PNG",
+        // Game Specific
+        findLetter: "Find letter {x}!",
+        findNumber: "Find number {x}!",
+        modeColors: "Colors",
+        modeShapes: "Shapes",
+        findColor: "Which color is {x}?",
+        findShape: "Which shape is {x}?",
+        easy: "Easy (1-5)",
+        medium: "Medium (1-10)",
+        moves: "Moves",
+        playAgain: "Play Again",
+        memWin: "Yay! All animals matched! (+3 ⭐)",
+        clearWord: "Clear",
+        nextWord: "Next Word",
+        spellPrompt: "Spell this picture:",
+        eraser: "Eraser",
+        clearCanvas: "Clear All",
+        savePng: "Save PNG",
+        savedPng: "Drawing saved!",
+        certReady: "Achievement certificate downloaded!",
+        certHeading: "CERTIFICATE OF ACHIEVEMENT",
+        certSub: "Proudly presented to",
+        certEarned: "For wonderfully collecting",
+        certStarsWord: "Smart Stars",
+        payMyLabel: "Buy Pro Key ({p} — Malaysia)",
+        payGlobalLabel: "Buy Pro Key ({p} — Global)",
+        waMessage: "Hi, I would like to purchase the PintarPlay Pro Unlock Code."
+      }
+    };
+
+    /* =========================================================================
+       DATA PERMAINAN & PELEKAT
+       ========================================================================= */
+    const GAMES = [
+      { id: "abc", pro: false, icon: "🔤", bg: "rgba(67, 97, 238, 0.14)", titleKey: "gAbcTitle", descKey: "gAbcDesc" },
+      { id: "colors", pro: false, icon: "🎨", bg: "rgba(255, 107, 107, 0.16)", titleKey: "gColorTitle", descKey: "gColorDesc" },
+      { id: "math", pro: true, icon: "➕", bg: "rgba(16, 185, 129, 0.16)", titleKey: "gMathTitle", descKey: "gMathDesc" },
+      { id: "memory", pro: true, icon: "🦁", bg: "rgba(255, 183, 3, 0.2)", titleKey: "gMemTitle", descKey: "gMemDesc" },
+      { id: "spell", pro: true, icon: "📖", bg: "rgba(139, 92, 246, 0.16)", titleKey: "gSpellTitle", descKey: "gSpellDesc" },
+      { id: "doodle", pro: true, icon: "🖌️", bg: "rgba(236, 72, 153, 0.16)", titleKey: "gDrawTitle", descKey: "gDrawDesc" }
+    ];
+
+    const COLORS_DATA = [
+      { hex: "#EF4444", ms: "Merah", en: "Red" },
+      { hex: "#3B82F6", ms: "Biru", en: "Blue" },
+      { hex: "#FACC15", ms: "Kuning", en: "Yellow" },
+      { hex: "#22C55E", ms: "Hijau", en: "Green" },
+      { hex: "#F97316", ms: "Oren", en: "Orange" },
+      { hex: "#A855F7", ms: "Ungu", en: "Purple" },
+      { hex: "#EC4899", ms: "Merah Jambu", en: "Pink" },
+      { hex: "#92400E", ms: "Coklat", en: "Brown" }
+    ];
+
+    const SHAPES_DATA = [
+      { id: "circle", ms: "Bulatan", en: "Circle", color: "#3B82F6", svg: '<circle cx="50" cy="50" r="36" fill="currentColor"/>' },
+      { id: "square", ms: "Segi Empat Sama", en: "Square", color: "#EF4444", svg: '<rect x="16" y="16" width="68" height="68" rx="8" fill="currentColor"/>' },
+      { id: "triangle", ms: "Segi Tiga", en: "Triangle", color: "#22C55E", svg: '<polygon points="50,12 88,84 12,84" fill="currentColor"/>' },
+      { id: "star", ms: "Bintang", en: "Star", color: "#F59E0B", svg: '<polygon points="50,10 62,38 92,38 68,56 77,86 50,68 23,86 32,56 8,38 38,38" fill="currentColor"/>' },
+      { id: "heart", ms: "Hati", en: "Heart", color: "#EC4899", svg: '<path d="M50 84 C20 62 12 42 18 28 C24 14 42 16 50 30 C58 16 76 14 82 28 C88 42 80 62 50 84 Z" fill="currentColor"/>' },
+      { id: "rect", ms: "Segi Empat Tepat", en: "Rectangle", color: "#8B5CF6", svg: '<rect x="10" y="25" width="80" height="50" rx="8" fill="currentColor"/>' }
+    ];
+
+    const ANIMALS_DATA = [
+      { emoji: "🐱", ms: "Kucing", en: "Cat" },
+      { emoji: "🐶", ms: "Anjing", en: "Dog" },
+      { emoji: "🦁", ms: "Singa", en: "Lion" },
+      { emoji: "🐘", ms: "Gajah", en: "Elephant" },
+      { emoji: "🐰", ms: "Arnab", en: "Rabbit" },
+      { emoji: "🐼", ms: "Panda", en: "Panda" },
+      { emoji: "🐸", ms: "Katak", en: "Frog" },
+      { emoji: "🐵", ms: "Monyet", en: "Monkey" },
+      { emoji: "🦆", ms: "Itik", en: "Duck" },
+      { emoji: "🐝", ms: "Lebah", en: "Bee" }
+    ];
+
+    const SPELL_WORDS = {
+      ms: [
+        { word: "BOLA", emoji: "⚽" },
+        { word: "BUKU", emoji: "📖" },
+        { word: "IKAN", emoji: "🐟" },
+        { word: "AYAM", emoji: "🐔" },
+        { word: "BAJU", emoji: "👕" },
+        { word: "MATA", emoji: "👀" },
+        { word: "KAKI", emoji: "🦶" },
+        { word: "NASI", emoji: "🍚" },
+        { word: "ROTI", emoji: "🍞" },
+        { word: "KUDA", emoji: "🐴" }
+      ],
+      en: [
+        { word: "BALL", emoji: "⚽" },
+        { word: "BOOK", emoji: "📖" },
+        { word: "CAT", emoji: "🐱" },
+        { word: "DOG", emoji: "🐶" },
+        { word: "FISH", emoji: "🐟" },
+        { word: "STAR", emoji: "⭐" },
+        { word: "SUN", emoji: "☀️" },
+        { word: "CAKE", emoji: "🎂" },
+        { word: "DUCK", emoji: "🦆" },
+        { word: "FROG", emoji: "🐸" }
+      ]
+    };
+
+    const STICKERS = [
+      { id: 1, emoji: "🦋", ms: "Rama-rama", en: "Butterfly", stars: 2, pro: false },
+      { id: 2, emoji: "🌈", ms: "Pelangi", en: "Rainbow", stars: 5, pro: false },
+      { id: 3, emoji: "🚀", ms: "Roket", en: "Rocket", stars: 8, pro: false },
+      { id: 4, emoji: "🦄", ms: "Unicorn", en: "Unicorn", stars: 12, pro: false },
+      { id: 5, emoji: "🦖", ms: "Dino", en: "Dino", stars: 15, pro: true },
+      { id: 6, emoji: "🐬", ms: "Lumba-lumba", en: "Dolphin", stars: 20, pro: true },
+      { id: 7, emoji: "🦁", ms: "Raja Singa", en: "Lion King", stars: 25, pro: true },
+      { id: 8, emoji: "🐼", ms: "Panda Comel", en: "Cute Panda", stars: 30, pro: true },
+      { id: 9, emoji: "🎈", ms: "Belon", en: "Balloon", stars: 36, pro: true },
+      { id: 10, emoji: "🍦", ms: "Aiskrim", en: "Ice Cream", stars: 42, pro: true },
+      { id: 11, emoji: "🚂", ms: "Kereta Api", en: "Train", stars: 48, pro: true },
+      { id: 12, emoji: "🦊", ms: "Musang", en: "Fox", stars: 55, pro: true },
+      { id: 13, emoji: "🦉", ms: "Burung Hantu", en: "Wise Owl", stars: 62, pro: true },
+      { id: 14, emoji: "🎸", ms: "Gitar", en: "Guitar", stars: 70, pro: true },
+      { id: 15, emoji: "🏆", ms: "Trofi Juara", en: "Trophy", stars: 80, pro: true },
+      { id: 16, emoji: "👑", ms: "Mahkota Emas", en: "Gold Crown", stars: 95, pro: true }
+    ];
+
+    /* =========================================================================
+       PENGURUSAN KEADAAN & SIMPANAN OFFLINE (LOCALSTORAGE)
+       ========================================================================= */
+    const STORAGE_KEY = "pintarplay_state_v1";
+
+    const defaultState = {
+      lang: "ms",
+      theme: "light",
+      sound: true,
+      isPro: false,
+      licenseKey: "",
+      childName: "Adik Pintar",
+      stars: 0,
+      correctCount: 0,
+      attemptCount: 0,
+      playsByModule: { abc: 0, colors: 0, math: 0, memory: 0, spell: 0, doodle: 0 },
+      timerMinutes: 0
+    };
+
+    let state = loadState();
+    let currentView = "home";
+    let activeGame = null;
+    let parentUnlocked = false;
+    let parentAnswer = 42;
+    let timerSecondsLeft = 0;
+    let timerInterval = null;
+    let pendingBreakUnlock = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState, playsByModule: { ...defaultState.playsByModule } };
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          playsByModule: { ...defaultState.playsByModule, ...(parsed.playsByModule || {}) }
+        };
+      } catch (e) {
+        return { ...defaultState, playsByModule: { ...defaultState.playsByModule } };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Handle storage quota silently
+      }
+    }
+
+    function t(key, vars = {}) {
+      const dict = I18N[state.lang] || I18N.ms;
+      let str = dict[key] !== undefined ? dict[key] : key;
+      Object.keys(vars).forEach((k) => {
+        str = str.replace(`{${k}}`, vars[k]);
+      });
+      return str;
+    }
+
+    /* =========================================================================
+       ENJIN AUDIO (WEB AUDIO API) & SEBUTAN SUARA (WEB SPEECH API)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration = 0.14, type = "sine", delay = 0, vol = 0.16) {
+      if (!state.sound) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playPop() {
+      playTone(520, 0.07, "triangle", 0, 0.12);
+    }
+
+    function playSuccess() {
+      playTone(523.25, 0.12, "triangle", 0, 0.16);
+      playTone(659.25, 0.12, "triangle", 0.09, 0.16);
+      playTone(783.99, 0.18, "triangle", 0.18, 0.18);
+      playTone(1046.5, 0.25, "sine", 0.27, 0.18);
+    }
+
+    function playTryAgain() {
+      playTone(280, 0.16, "sine", 0, 0.14);
+      playTone(230, 0.2, "sine", 0.13, 0.12);
+    }
+
+    function playFanfare() {
+      [523, 659, 784, 1046, 784, 1046].forEach((f, idx) => {
+        playTone(f, 0.16, "triangle", idx * 0.1, 0.17);
+      });
+    }
+
+    function speakText(text) {
+      if (!state.sound || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(String(text));
+        utter.lang = state.lang === "ms" ? "ms-MY" : "en-US";
+        utter.rate = 0.92;
+        utter.pitch = 1.08;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Ignore speech synthesis errors on restricted browsers
+      }
+    }
+
+    /* =========================================================================
+       SISTEM PENGESAHAN KOD BUKA KUNCI (LOCAL LICENSE KEY ALGORITHM)
+       Format: PINTAR-XXXX-CC
+       CC = 2 digit HEX daripada checksum (XXXX + secretSalt)
+       ========================================================================= */
+    function verifyUnlockCode(rawCode) {
+      const code = String(rawCode || "").trim().toUpperCase();
+      if (APP_CONFIG.demoCodes.includes(code)) return true;
+      const match = /^PINTAR-([A-Z0-9]{4})-([A-F0-9]{2})$/.exec(code);
+      if (!match) return false;
+      const core = match[1];
+      const givenCheck = match[2];
+      const combined = core + APP_CONFIG.secretSalt;
+      let sum = 0;
+      for (let i = 0; i < combined.length; i++) {
+        sum += combined.charCodeAt(i) * (i + 7);
+      }
+      const expected = (sum % 256).toString(16).toUpperCase().padStart(2, "0");
+      return givenCheck === expected;
+    }
+
+    function attemptActivateCode(rawCode) {
+      const clean = String(rawCode || "").trim().toUpperCase();
+      if (verifyUnlockCode(clean)) {
+        state.isPro = true;
+        state.licenseKey = clean;
+        saveState();
+        playFanfare();
+        showToast(t("codeSuccess"));
+        closeProModal();
+        refreshAllUI();
+        return true;
+      } else {
+        playTryAgain();
+        showToast(t("codeInvalid"));
+        return false;
+      }
+    }
+
+    /* =========================================================================
+       UTILITI UI, TOAST, TEMA & BAHASA
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeToggleBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang;
+      document.getElementById("langToggleBtn").textContent = state.lang.toUpperCase();
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        el.textContent = t(key);
+      });
+      // Update Payment Links & Labels
+      document.getElementById("payLinkMY").href = APP_CONFIG.paymentUrlMY;
+      document.getElementById("payLinkGlobal").href = APP_CONFIG.paymentUrlGlobal;
+      const waMsg = encodeURIComponent(t("waMessage"));
+      document.getElementById("payLinkWA").href = `https://wa.me/${APP_CONFIG.whatsappNumber}?text=${waMsg}`;
+      document.getElementById("payTextMY").textContent = t("payMyLabel", { p: APP_CONFIG.priceMY });
+      document.getElementById("payTextGlobal").textContent = t("payGlobalLabel", { p: APP_CONFIG.priceUSD });
+    }
+
+    function updateHeader() {
+      document.getElementById("childNameHeader").textContent = state.childName || "Adik Pintar";
+      document.getElementById("starCountHeader").textContent = state.stars;
+      document.getElementById("proBadgeHeader").style.display = state.isPro ? "inline-block" : "none";
+      document.getElementById("heroUpgradeBar").style.display = state.isPro ? "none" : "flex";
+      document.getElementById("soundToggleBtn").textContent = state.sound ? "🔊" : "🔇";
+    }
+
+    function renderGamesGrid() {
+      const grid = document.getElementById("gamesGrid");
+      grid.innerHTML = "";
+      GAMES.forEach((g) => {
+        const isLocked = g.pro && !state.isPro;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "game-card" + (isLocked ? " locked" : "");
+        card.innerHTML = `
+          <span class="game-badge ${g.pro ? "badge-pro" : "badge-free"}">
+            ${g.pro ? (isLocked ? "🔒 " : "👑 ") + t("pro") : t("free")}
+          </span>
+          <div class="game-icon" style="background:${g.bg};">${g.icon}</div>
+          <h3 class="game-title">${t(g.titleKey)}</h3>
+          <p class="game-desc">${t(g.descKey)}</p>
+        `;
+        card.addEventListener("click", () => {
+          playPop();
+          if (isLocked) {
+            openProModal();
+          } else {
+            openGame(g.id);
+          }
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderStickers() {
+      const grid = document.getElementById("stickersGrid");
+      grid.innerHTML = "";
+      let unlockedCount = 0;
+
+      STICKERS.forEach((st) => {
+        const canOwn = !st.pro || state.isPro;
+        const isUnlocked = canOwn && state.stars >= st.stars;
+        if (isUnlocked) unlockedCount++;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "sticker-card" + (isUnlocked ? "" : " locked");
+        const label = state.lang === "ms" ? st.ms : st.en;
+        const reqText = st.pro && !state.isPro
+          ? "👑 PRO"
+          : (isUnlocked ? "✅" : t("needStars", { n: st.stars }));
+
+        card.innerHTML = `
+          <span class="sticker-emoji">${st.emoji}</span>
+          <div class="sticker-name">${label}</div>
+          <div class="sticker-req">${reqText}</div>
+        `;
+        card.addEventListener("click", () => {
+          if (st.pro && !state.isPro) {
+            playPop();
+            openProModal();
+          } else if (isUnlocked) {
+            playSuccess();
+            speakText(label);
+            showToast(`${st.emoji} ${label}!`);
+          } else {
+            playTryAgain();
+            showToast(t("needStars", { n: st.stars }));
+          }
+        });
+        grid.appendChild(card);
+      });
+
+      document.getElementById("stickerProgressText").textContent = `${unlockedCount} / ${STICKERS.length}`;
+    }
+
+    function renderParentDashboard() {
+      document.getElementById("parentGateBox").style.display = parentUnlocked ? "none" : "block";
+      document.getElementById("parentDashboard").style.display = parentUnlocked ? "block" : "none";
+      if (!parentUnlocked) return;
+
+      document.getElementById("proStatusDesc").textContent = state.isPro ? t("proActiveDesc") : t("proFreeDesc");
+      document.getElementById("proUnlockSection").style.display = state.isPro ? "none" : "block";
+
+      document.getElementById("statStars").textContent = state.stars;
+      document.getElementById("statCorrect").textContent = state.correctCount;
+      const acc = state.attemptCount > 0 ? Math.round((state.correctCount / state.attemptCount) * 100) : 0;
+      document.getElementById("statAccuracy").textContent = acc + "%";
+
+      // Favorite module
+      let favId = null;
+      let maxPlays = 0;
+      Object.entries(state.playsByModule).forEach(([k, v]) => {
+        if (v > maxPlays) {
+          maxPlays = v;
+          favId = k;
+        }
+      });
+      const favGame = GAMES.find((g) => g.id === favId);
+      document.getElementById("statFav").textContent = favGame ? t(favGame.titleKey) : "-";
+
+      document.getElementById("childNameInput").value = state.childName;
+
+      // Highlight active timer button
+      document.querySelectorAll(".timer-opt").forEach((btn) => {
+        const mins = Number(btn.getAttribute("data-mins"));
+        btn.classList.toggle("active", mins === state.timerMinutes);
+      });
+    }
+
+    function refreshAllUI() {
+      applyTheme();
+      applyLanguage();
+      updateHeader();
+      renderGamesGrid();
+      renderStickers();
+      renderParentDashboard();
+      if (currentView === "stage" && activeGame) {
+        openGame(activeGame, true);
+      }
+    }
+
+    /* =========================================================================
+       NAVIGASI SKRIN & MODAL
+       ========================================================================= */
+    function switchView(viewName) {
+      currentView = viewName;
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      if (viewName === "home") {
+        activeGame = null;
+        document.getElementById("viewHome").classList.add("active");
+      } else if (viewName === "stage") {
+        document.getElementById("viewStage").classList.add("active");
+      } else if (viewName === "stickers") {
+        activeGame = null;
+        renderStickers();
+        document.getElementById("viewStickers").classList.add("active");
+      } else if (viewName === "parent") {
+        activeGame = null;
+        if (!parentUnlocked) generateParentMath();
+        renderParentDashboard();
+        document.getElementById("viewParent").classList.add("active");
+      }
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        const nav = btn.getAttribute("data-nav");
+        btn.classList.toggle("active", nav === viewName || (viewName === "stage" && nav === "home"));
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openProModal() {
+      document.getElementById("licenseInputModal").value = "";
+      document.getElementById("proModal").classList.add("open");
+    }
+
+    function closeProModal() {
+      document.getElementById("proModal").classList.remove("open");
+    }
+
+    function recordAnswer(gameId, isCorrect, bonusStars = 1) {
+      state.attemptCount += 1;
+      state.playsByModule[gameId] = (state.playsByModule[gameId] || 0) + 1;
+      if (isCorrect) {
+        state.correctCount += 1;
+        state.stars += bonusStars;
+      }
+      saveState();
+      updateHeader();
+    }
+
+    function randomPraise() {
+      const list = I18N[state.lang].praiseList;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* =========================================================================
+       MODUL PERMAINAN (1-6)
+       ========================================================================= */
+    function openGame(gameId, preserveMode = false) {
+      activeGame = gameId;
+      const meta = GAMES.find((g) => g.id === gameId);
+      document.getElementById("stageTitle").textContent = meta ? `${meta.icon} ${t(meta.titleKey)}` : "";
+      if (!preserveMode) {
+        switchView("stage");
+      }
+      if (gameId === "abc") initAbcGame();
+      else if (gameId === "colors") initColorsGame();
+      else if (gameId === "math") initMathGame();
+      else if (gameId === "memory") initMemoryGame();
+      else if (gameId === "spell") initSpellGame();
+      else if (gameId === "doodle") initDoodleGame();
+    }
+
+    /* --- GAME 1: ABC & 123 (PERCUMA) --- */
+    let abcMode = "ABC";
+    function initAbcGame() {
+      const stage = document.getElementById("stageContent");
+      const pool = abcMode === "ABC"
+        ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
+        : ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"];
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      const distractors = shuffle(pool.filter((x) => x !== target)).slice(0, 3);
+      const options = shuffle([target, ...distractors]);
+      const promptMsg = abcMode === "ABC" ? t("findLetter", { x: target }) : t("findNumber", { x: target });
+
+      stage.innerHTML = `
+        <div class="mode-pills">
+          <button class="mode-pill ${abcMode === "ABC" ? "active" : ""}" id="pillABC" type="button">ABC</button>
+          <button class="mode-pill ${abcMode === "123" ? "active" : ""}" id="pill123" type="button">123</button>
+        </div>
+        <div class="prompt-banner">
+          <p class="prompt-text">${promptMsg}</p>
+          <button id="abcSpeakBtn" class="speak-btn" type="button">🔊 ${t("listenBtn")}</button>
+        </div>
+        <div class="options-grid" id="abcOptions"></div>
+        <div class="feedback-bar" id="gameFeedback"></div>
+      `;
+
+      document.getElementById("pillABC").addEventListener("click", () => { playPop(); abcMode = "ABC"; initAbcGame(); });
+      document.getElementById("pill123").addEventListener("click", () => { playPop(); abcMode = "123"; initAbcGame(); });
+      document.getElementById("abcSpeakBtn").addEventListener("click", () => speakText(promptMsg));
+      speakText(promptMsg);
+
+      const grid = document.getElementById("abcOptions");
+      let locked = false;
+      const palette = ["#4361EE", "#FF6B6B", "#10B981", "#F59E0B"];
+      options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card";
+        btn.style.color = palette[i % palette.length];
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          if (locked) return;
+          if (opt === target) {
+            locked = true;
+            btn.classList.add("correct");
+            playSuccess();
+            recordAnswer("abc", true, 1);
+            const praise = randomPraise();
+            document.getElementById("gameFeedback").textContent = `⭐ ${praise}`;
+            speakText(praise);
+            setTimeout(() => { if (activeGame === "abc") initAbcGame(); }, 950);
+          } else {
+            btn.classList.add("wrong");
+            playTryAgain();
+            recordAnswer("abc", false, 0);
+            document.getElementById("gameFeedback").textContent = t("tryAgain");
+            setTimeout(() => btn.classList.remove("wrong"), 400);
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    /* --- GAME 2: WARNA & BENTUK (PERCUMA) --- */
+    let colorMode = "colors";
+    function initColorsGame() {
+      const stage = document.getElementById("stageContent");
+      const list = colorMode === "colors" ? COLORS_DATA : SHAPES_DATA;
+      const target = list[Math.floor(Math.random() * list.length)];
+      const options = shuffle([target, ...shuffle(list.filter((x) => x !== target)).slice(0, 3)]);
+      const targetName = state.lang === "ms" ? target.ms : target.en;
+      const promptMsg = colorMode === "colors"
+        ? t("findColor", { x: targetName })
+        : t("findShape", { x: targetName });
+
+      stage.innerHTML = `
+        <div class="mode-pills">
+          <button class="mode-pill ${colorMode === "colors" ? "active" : ""}" id="pillColors" type="button">🎨 ${t("modeColors")}</button>
+          <button class="mode-pill ${colorMode === "shapes" ? "active" : ""}" id="pillShapes" type="button">🔷 ${t("modeShapes")}</button>
+        </div>
+        <div class="prompt-banner">
+          <p class="prompt-text">${promptMsg}</p>
+          <button id="colorSpeakBtn" class="speak-btn" type="button">🔊 ${t("listenBtn")}</button>
+        </div>
+        <div class="options-grid" id="colorOptions"></div>
+        <div class="feedback-bar" id="gameFeedback"></div>
+      `;
+
+      document.getElementById("pillColors").addEventListener("click", () => { playPop(); colorMode = "colors"; initColorsGame(); });
+      document.getElementById("pillShapes").addEventListener("click", () => { playPop(); colorMode = "shapes"; initColorsGame(); });
+      document.getElementById("colorSpeakBtn").addEventListener("click", () => speakText(promptMsg));
+      speakText(promptMsg);
+
+      const grid = document.getElementById("colorOptions");
+      let locked = false;
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card";
+        if (colorMode === "colors") {
+          btn.innerHTML = `<div style="width:62px;height:62px;border-radius:50%;background:${opt.hex};box-shadow:0 4px 10px rgba(0,0,0,0.18);"></div>`;
+        } else {
+          btn.innerHTML = `<svg viewBox="0 0 100 100" width="66" height="66" style="color:${opt.color};">${opt.svg}</svg>`;
+        }
+        btn.addEventListener("click", () => {
+          if (locked) return;
+          if (opt === target) {
+            locked = true;
+            btn.classList.add("correct");
+            playSuccess();
+            recordAnswer("colors", true, 1);
+            const praise = randomPraise();
+            document.getElementById("gameFeedback").textContent = `⭐ ${praise} (${targetName})`;
+            speakText(praise);
+            setTimeout(() => { if (activeGame === "colors") initColorsGame(); }, 950);
+          } else {
+            btn.classList.add("wrong");
+            playTryAgain();
+            recordAnswer("colors", false, 0);
+            document.getElementById("gameFeedback").textContent = t("tryAgain");
+            setTimeout(() => btn.classList.remove("wrong"), 400);
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    /* --- GAME 3: MATEMATIK RIA (PRO) --- */
+    let mathLevel = "easy";
+    function initMathGame() {
+      const stage = document.getElementById("stageContent");
+      const fruits = ["🍎", "🍌", "🍓", "🍊", "🍇", "🍉"];
+      const fruit = fruits[Math.floor(Math.random() * fruits.length)];
+      const maxNum = mathLevel === "easy" ? 5 : 10;
+      const isAdd = Math.random() > 0.35;
+      let a, b, answer, visualHtml, eqText;
+
+      if (isAdd) {
+        a = Math.floor(Math.random() * maxNum) + 1;
+        b = Math.floor(Math.random() * maxNum) + 1;
+        answer = a + b;
+        visualHtml = `${fruit.repeat(a)} <span style="font-weight:900;color:var(--primary);">+</span> ${fruit.repeat(b)}`;
+        eqText = `${a} + ${b} = ?`;
+      } else {
+        a = Math.floor(Math.random() * maxNum) + 2;
+        b = Math.floor(Math.random() * (a - 1)) + 1;
+        answer = a - b;
+        visualHtml = `${fruit.repeat(a)} <span style="font-weight:900;color:var(--secondary);">−</span> ${fruit.repeat(b)}`;
+        eqText = `${a} − ${b} = ?`;
+      }
+
+      const set = new Set([answer]);
+      while (set.size < 4) {
+        const candidate = Math.max(0, answer + Math.floor(Math.random() * 7) - 3);
+        set.add(candidate);
+      }
+      const options = shuffle(Array.from(set));
+
+      stage.innerHTML = `
+        <div class="mode-pills">
+          <button class="mode-pill ${mathLevel === "easy" ? "active" : ""}" id="pillEasy" type="button">${t("easy")}</button>
+          <button class="mode-pill ${mathLevel === "medium" ? "active" : ""}" id="pillMed" type="button">${t("medium")}</button>
+        </div>
+        <div class="prompt-banner">
+          <div class="math-visual">${visualHtml}</div>
+          <div class="math-equation">${eqText}</div>
+        </div>
+        <div class="options-grid" id="mathOptions"></div>
+        <div class="feedback-bar" id="gameFeedback"></div>
+      `;
+
+      document.getElementById("pillEasy").addEventListener("click", () => { playPop(); mathLevel = "easy"; initMathGame(); });
+      document.getElementById("pillMed").addEventListener("click", () => { playPop(); mathLevel = "medium"; initMathGame(); });
+
+      const grid = document.getElementById("mathOptions");
+      let locked = false;
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-card";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          if (locked) return;
+          if (opt === answer) {
+            locked = true;
+            btn.classList.add("correct");
+            playSuccess();
+            recordAnswer("math", true, 2);
+            const praise = randomPraise();
+            document.getElementById("gameFeedback").textContent = `⭐ ${praise} (+2 ⭐)`;
+            speakText(praise);
+            setTimeout(() => { if (activeGame === "math") initMathGame(); }, 950);
+          } else {
+            btn.classList.add("wrong");
+            playTryAgain();
+            recordAnswer("math", false, 0);
+            document.getElementById("gameFeedback").textContent = t("tryAgain");
+            setTimeout(() => btn.classList.remove("wrong"), 400);
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    /* --- GAME 4: MEMORI HAIWAN (PRO) --- */
+    function initMemoryGame() {
+      const stage = document.getElementById("stageContent");
+      const chosen = shuffle(ANIMALS_DATA).slice(0, 6);
+      const deck = shuffle([...chosen, ...chosen]).map((item, idx) => ({
+        uid: idx,
+        ...item,
+        flipped: false,
+        matched: false
+      }));
+
+      let flippedIds = [];
+      let moves = 0;
+      let busy = false;
+
+      stage.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong id="memMovesText">${t("moves")}: 0</strong>
+          <button id="memRestartBtn" class="btn-secondary" type="button">🔄 ${t("playAgain")}</button>
+        </div>
+        <div class="memory-grid" id="memoryGrid"></div>
+        <div class="feedback-bar" id="gameFeedback"></div>
+      `;
+
+      document.getElementById("memRestartBtn").addEventListener("click", () => {
+        playPop();
+        initMemoryGame();
+      });
+
+      const grid = document.getElementById("memoryGrid");
+
+      function drawDeck() {
+        grid.innerHTML = "";
+        deck.forEach((card) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "memory-card" + (card.flipped ? " flipped" : "") + (card.matched ? " matched" : "");
+          if (card.flipped || card.matched) {
+            const lbl = state.lang === "ms" ? card.ms : card.en;
+            btn.innerHTML = `<span>${card.emoji}</span><span class="memory-label">${lbl}</span>`;
+          } else {
+            btn.textContent = "❓";
+          }
+          btn.addEventListener("click", () => onFlip(card));
+          grid.appendChild(btn);
+        });
+      }
+
+      function onFlip(card) {
+        if (busy || card.flipped || card.matched) return;
+        playPop();
+        card.flipped = true;
+        flippedIds.push(card);
+        drawDeck();
+
+        if (flippedIds.length === 2) {
+          moves++;
+          document.getElementById("memMovesText").textContent = `${t("moves")}: ${moves}`;
+          const [c1, c2] = flippedIds;
+          if (c1.emoji === c2.emoji) {
+            c1.matched = true;
+            c2.matched = true;
+            flippedIds = [];
+            playSuccess();
+            const animalName = state.lang === "ms" ? c1.ms : c1.en;
+            speakText(animalName);
+            drawDeck();
+
+            if (deck.every((x) => x.matched)) {
+              recordAnswer("memory", true, 3);
+              playFanfare();
+              document.getElementById("gameFeedback").textContent = t("memWin");
+            }
+          } else {
+            busy = true;
+            setTimeout(() => {
+              c1.flipped = false;
+              c2.flipped = false;
+              flippedIds = [];
+              busy = false;
+              drawDeck();
+            }, 720);
+          }
+        }
+      }
+
+      drawDeck();
+    }
+
+    /* --- GAME 5: EJA & BACA (PRO) --- */
+    function initSpellGame() {
+      const stage = document.getElementById("stageContent");
+      const list = SPELL_WORDS[state.lang] || SPELL_WORDS.ms;
+      const item = list[Math.floor(Math.random() * list.length)];
+      const letters = item.word.split("");
+      const tiles = shuffle(letters.map((ch, i) => ({ id: i, ch, used: false })));
+      let picked = [];
+
+      stage.innerHTML = `
+        <div class="prompt-banner">
+          <div style="font-size:14px;font-weight:800;color:var(--text-muted);">${t("spellPrompt")}</div>
+          <div class="spell-picture">${item.emoji}</div>
+          <button id="spellSpeakBtn" class="speak-btn" type="button">🔊 ${t("listenBtn")}</button>
+        </div>
+        <div class="spell-slots" id="spellSlots"></div>
+        <div class="spell-letters" id="spellLetters"></div>
+        <div class="spell-actions">
+          <button id="spellClearBtn" class="btn-secondary" type="button">⌫ ${t("clearWord")}</button>
+          <button id="spellNextBtn" class="btn-secondary" type="button">➡️ ${t("nextWord")}</button>
+        </div>
+        <div class="feedback-bar" id="gameFeedback"></div>
+      `;
+
+      document.getElementById("spellSpeakBtn").addEventListener("click", () => speakText(item.word));
+      document.getElementById("spellNextBtn").addEventListener("click", () => { playPop(); initSpellGame(); });
+      document.getElementById("spellClearBtn").addEventListener("click", () => {
+        playPop();
+        picked = [];
+        tiles.forEach((tile) => { tile.used = false; });
+        document.getElementById("gameFeedback").textContent = "";
+        renderSpell();
+      });
+
+      speakText(item.word);
+
+      function renderSpell() {
+        const slotsEl = document.getElementById("spellSlots");
+        slotsEl.innerHTML = "";
+        for (let i = 0; i < letters.length; i++) {
+          const slot = document.createElement("div");
+          slot.className = "spell-slot" + (picked[i] ? " filled" : "");
+          slot.textContent = picked[i] ? picked[i].ch : "";
+          slotsEl.appendChild(slot);
+        }
+
+        const tilesEl = document.getElementById("spellLetters");
+        tilesEl.innerHTML = "";
+        tiles.forEach((tile) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "letter-tile";
+          btn.textContent = tile.ch;
+          btn.disabled = tile.used;
+          btn.addEventListener("click", () => {
+            if (tile.used || picked.length >= letters.length) return;
+            playPop();
+            tile.used = true;
+            picked.push(tile);
+            renderSpell();
+            checkWord();
+          });
+          tilesEl.appendChild(btn);
+        });
+      }
+
+      function checkWord() {
+        if (picked.length !== letters.length) return;
+        const guess = picked.map((p) => p.ch).join("");
+        if (guess === item.word) {
+          playSuccess();
+          recordAnswer("spell", true, 2);
+          const praise = randomPraise();
+          document.getElementById("gameFeedback").textContent = `⭐ ${item.word}! ${praise} (+2 ⭐)`;
+          speakText(`${item.word}! ${praise}`);
+          setTimeout(() => { if (activeGame === "spell") initSpellGame(); }, 1250);
+        } else {
+          playTryAgain();
+          recordAnswer("spell", false, 0);
+          document.getElementById("gameFeedback").textContent = t("tryAgain");
+          setTimeout(() => {
+            picked = [];
+            tiles.forEach((tile) => { tile.used = false; });
+            renderSpell();
+          }, 700);
+        }
+      }
+
+      renderSpell();
+    }
+
+    /* --- GAME 6: PAPAN LUKIS CERIA (PRO) --- */
+    function initDoodleGame() {
+      const stage = document.getElementById("stageContent");
+      const palette = ["#1E293B", "#EF4444", "#F97316", "#FACC15", "#22C55E", "#3B82F6", "#8B5CF6", "#EC4899"];
+      let brushColor = palette[1];
+      let brushSize = 6;
+      let isEraser = false;
+
+      stage.innerHTML = `
+        <div class="doodle-toolbar" id="doodleColors"></div>
+        <div class="canvas-wrap">
+          <canvas id="doodleCanvas"></canvas>
+        </div>
+        <div class="doodle-controls">
+          <button class="btn-secondary" id="sizeSm" type="button">● S</button>
+          <button class="btn-secondary" id="sizeMd" type="button">● M</button>
+          <button class="btn-secondary" id="sizeLg" type="button">● L</button>
+          <button class="btn-secondary" id="eraserBtn" type="button">🧽 ${t("eraser")}</button>
+          <button class="btn-danger" id="clearCanvasBtn" type="button">🗑️ ${t("clearCanvas")}</button>
+          <button class="btn-primary" id="savePngBtn" type="button">💾 ${t("savePng")}</button>
+        </div>
+      `;
+
+      const colorsWrap = document.getElementById("doodleColors");
+      palette.forEach((hex, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "color-dot" + (idx === 1 ? " active" : "");
+        dot.style.background = hex;
+        dot.addEventListener("click", () => {
+          playPop();
+          brushColor = hex;
+          isEraser = false;
+          colorsWrap.querySelectorAll(".color-dot").forEach((d) => d.classList.remove("active"));
+          dot.classList.add("active");
+        });
+        colorsWrap.appendChild(dot);
+      });
+
+      const canvas = document.getElementById("doodleCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function setupCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        canvas.height = Math.floor(320 * dpr);
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, rect.width, 320);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+      }
+      setupCanvas();
+
+      let drawing = false;
+      function getPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function startDraw(e) {
+        e.preventDefault();
+        drawing = true;
+        const pt = getPoint(e);
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+      }
+
+      function moveDraw(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        const pt = getPoint(e);
+        ctx.strokeStyle = isEraser ? "#FFFFFF" : brushColor;
+        ctx.lineWidth = isEraser ? brushSize * 2.4 : brushSize;
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+      }
+
+      function endDraw() {
+        drawing = false;
+      }
+
+      canvas.addEventListener("mousedown", startDraw);
+      canvas.addEventListener("mousemove", moveDraw);
+      canvas.addEventListener("mouseup", endDraw);
+      canvas.addEventListener("mouseleave", endDraw);
+      canvas.addEventListener("touchstart", startDraw, { passive: false });
+      canvas.addEventListener("touchmove", moveDraw, { passive: false });
+      canvas.addEventListener("touchend", endDraw);
+      canvas.addEventListener("touchcancel", endDraw);
+
+      document.getElementById("sizeSm").addEventListener("click", () => { playPop(); brushSize = 4; });
+      document.getElementById("sizeMd").addEventListener("click", () => { playPop(); brushSize = 8; });
+      document.getElementById("sizeLg").addEventListener("click", () => { playPop(); brushSize = 15; });
+      document.getElementById("eraserBtn").addEventListener("click", () => {
+        playPop();
+        isEraser = true;
+        colorsWrap.querySelectorAll(".color-dot").forEach((d) => d.classList.remove("active"));
+      });
+      document.getElementById("clearCanvasBtn").addEventListener("click", () => {
+        playPop();
+        const rect = canvas.getBoundingClientRect();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, rect.width, 320);
+      });
+      document.getElementById("savePngBtn").addEventListener("click", () => {
+        playSuccess();
+        state.playsByModule.doodle = (state.playsByModule.doodle || 0) + 1;
+        state.stars += 1;
+        saveState();
+        updateHeader();
+        const link = document.createElement("a");
+        link.download = `pintarplay-lukisan-${Date.now()}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast(t("savedPng"));
+      });
+    }
+
+    /* =========================================================================
+       ZON IBU BAPA: PARENT GATE, HAD MASA SKRIN, SIJIL PNG & BACKUP JSON
+       ========================================================================= */
+    function generateParentMath() {
+      const a = Math.floor(Math.random() * 6) + 4; // 4..9
+      const b = Math.floor(Math.random() * 6) + 4; // 4..9
+      parentAnswer = a * b;
+      document.getElementById("parentMathQuestion").textContent = `${a} × ${b} = ?`;
+      document.getElementById("parentMathInput").value = "";
+    }
+
+    function startScreenTimer(minutes) {
+      clearInterval(timerInterval);
+      state.timerMinutes = minutes;
+      saveState();
+
+      const pill = document.getElementById("timerPill");
+      const display = document.getElementById("timerDisplay");
+
+      if (!minutes || minutes <= 0) {
+        timerSecondsLeft = 0;
+        pill.classList.remove("active");
+        document.getElementById("breakOverlay").classList.remove("open");
+        renderParentDashboard();
+        return;
+      }
+
+      timerSecondsLeft = minutes * 60;
+      pill.classList.add("active");
+      updateTimerText();
+      renderParentDashboard();
+
+      timerInterval = setInterval(() => {
+        timerSecondsLeft -= 1;
+        updateTimerText();
+        if (timerSecondsLeft <= 0) {
+          clearInterval(timerInterval);
+          pill.classList.remove("active");
+          document.getElementById("breakOverlay").classList.add("open");
+          playTryAgain();
+        }
+      }, 1000);
+
+      function updateTimerText() {
+        const m = String(Math.floor(Math.max(0, timerSecondsLeft) / 60)).padStart(2, "0");
+        const s = String(Math.max(0, timerSecondsLeft) % 60).padStart(2, "0");
+        display.textContent = `${m}:${s}`;
+      }
+    }
+
+    function generateCertificatePNG() {
+      if (!state.isPro) {
+        openProModal();
+        showToast(t("proOnlyToast"));
+        return;
+      }
+      const c = document.createElement("canvas");
+      c.width = 1200;
+      c.height = 850;
+      const ctx = c.getContext("2d");
+
+      // Background
+      const grad = ctx.createLinearGradient(0, 0, 1200, 850);
+      grad.addColorStop(0, "#EEF4FF");
+      grad.addColorStop(1, "#FFF7E6");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1200, 850);
+
+      // Decorative Double Border
+      ctx.strokeStyle = "#4361EE";
+      ctx.lineWidth = 18;
+      ctx.strokeRect(36, 36, 1128, 778);
+      ctx.strokeStyle = "#FFB703";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(62, 62, 1076, 726);
+
+      // Header Badge
+      ctx.textAlign = "center";
+      ctx.font = "bold 72px sans-serif";
+      ctx.fillText("🏆", 600, 165);
+
+      ctx.fillStyle = "#4361EE";
+      ctx.font = "900 50px sans-serif";
+      ctx.fillText(t("certHeading"), 600, 245);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "700 28px sans-serif";
+      ctx.fillText(t("certSub"), 600, 320);
+
+      // Child Name
+      ctx.fillStyle = "#1E293B";
+      ctx.font = "900 66px sans-serif";
+      ctx.fillText(state.childName || "Adik Pintar", 600, 420);
+
+      // Divider
+      ctx.strokeStyle = "#FFB703";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(320, 455);
+      ctx.lineTo(880, 455);
+      ctx.stroke();
+
+      // Achievement Text
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 30px sans-serif";
+      ctx.fillText(t("certEarned"), 600, 525);
+
+      ctx.fillStyle = "#D97706";
+      ctx.font = "900 54px sans-serif";
+      ctx.fillText(`⭐ ${state.stars} ${t("certStarsWord")} ⭐`, 600, 605);
+
+      // Footer
+      const today = new Date().toLocaleDateString(state.lang === "ms" ? "ms-MY" : "en-US", {
+        day: "numeric", month: "long", year: "numeric"
+      });
+      ctx.fillStyle = "#64748B";
+      ctx.font = "700 24px sans-serif";
+      ctx.fillText(`${APP_CONFIG.appName} • ${today}`, 600, 735);
+
+      const link = document.createElement("a");
+      link.download = `Sijil-${(state.childName || "PintarPlay").replace(/\s+/g, "-")}.png`;
+      link.href = c.toDataURL("image/png");
+      link.click();
+      playFanfare();
+      showToast(t("certReady"));
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        app: APP_CONFIG.appName,
+        exportedAt: new Date().toISOString(),
+        data: state
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `pintarplay-backup-${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t("exportSuccess"));
+    }
+
+    function importBackupJSON(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const imported = parsed.data || parsed;
+          if (typeof imported.stars !== "number") throw new Error("Invalid");
+          state = {
+            ...defaultState,
+            ...imported,
+            playsByModule: { ...defaultState.playsByModule, ...(imported.playsByModule || {}) }
+          };
+          saveState();
+          refreshAllUI();
+          playSuccess();
+          showToast(t("importSuccess"));
+        } catch (e) {
+          playTryAgain();
+          showToast(t("importError"));
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =========================================================================
+       SAMBUNGAN ACARA (EVENT LISTENERS) & PEMULAAN PWA
+       ========================================================================= */
+    function bindEvents() {
+      // Header controls
+      document.getElementById("soundToggleBtn").addEventListener("click", () => {
+        state.sound = !state.sound;
+        saveState();
+        updateHeader();
+        if (state.sound) playPop();
+      });
+
+      document.getElementById("langToggleBtn").addEventListener("click", () => {
+        playPop();
+        state.lang = state.lang === "ms" ? "en" : "ms";
+        saveState();
+        refreshAllUI();
+      });
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        playPop();
+        state.theme = state.theme === "light" ? "dark" : "light";
+        saveState();
+        applyTheme();
+      });
+
+      // Navigation
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          playPop();
+          switchView(btn.getAttribute("data-nav"));
+        });
+      });
+
+      document.getElementById("backToHomeBtn").addEventListener("click", () => {
+        playPop();
+        switchView("home");
+      });
+
+      // Pro modal triggers
+      document.getElementById("openProFromHero").addEventListener("click", () => { playPop(); openProModal(); });
+      document.getElementById("buyProParentBtn").addEventListener("click", () => { playPop(); openProModal(); });
+      document.getElementById("closeProModal").addEventListener("click", () => { playPop(); closeProModal(); });
+      document.getElementById("proModal").addEventListener("click", (e) => {
+        if (e.target.id === "proModal") closeProModal();
+      });
+
+      // Code activation
+      document.getElementById("activateCodeModalBtn").addEventListener("click", () => {
+        attemptActivateCode(document.getElementById("licenseInputModal").value);
+      });
+      document.getElementById("activateCodeParentBtn").addEventListener("click", () => {
+        attemptActivateCode(document.getElementById("licenseInputParent").value);
+      });
+
+      // Parent Gate
+      document.getElementById("parentMathRefresh").addEventListener("click", () => {
+        playPop();
+        generateParentMath();
+      });
+      document.getElementById("parentMathSubmit").addEventListener("click", () => {
+        const val = Number(document.getElementById("parentMathInput").value);
+        if (val === parentAnswer) {
+          playSuccess();
+          parentUnlocked = true;
+          if (pendingBreakUnlock) {
+            pendingBreakUnlock = false;
+            startScreenTimer(0);
+          }
+          renderParentDashboard();
+        } else {
+          playTryAgain();
+          showToast(t("wrongGate"));
+          generateParentMath();
+        }
+      });
+
+      document.getElementById("lockParentBtn").addEventListener("click", () => {
+        playPop();
+        parentUnlocked = false;
+        generateParentMath();
+        renderParentDashboard();
+      });
+
+      // Child Name Save
+      document.getElementById("saveChildNameBtn").addEventListener("click", () => {
+        const name = document.getElementById("childNameInput").value.trim();
+        state.childName = name || "Adik Pintar";
+        saveState();
+        updateHeader();
+        playSuccess();
+        showToast(t("savedName"));
+      });
+
+      // Certificate
+      document.getElementById("downloadCertBtn").addEventListener("click", generateCertificatePNG);
+
+      // Screen Timer buttons
+      document.querySelectorAll(".timer-opt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mins = Number(btn.getAttribute("data-mins"));
+          if (mins > 0 && !state.isPro) {
+            openProModal();
+            showToast(t("proOnlyToast"));
+            return;
+          }
+          playPop();
+          startScreenTimer(mins);
+          showToast(mins > 0 ? `${t("timerSetToast")}${mins} min` : t("timerOffToast"));
+        });
+      });
+
+      // Break screen parent unlock
+      document.getElementById("breakUnlockBtn").addEventListener("click", () => {
+        playPop();
+        document.getElementById("breakOverlay").classList.remove("open");
+        parentUnlocked = false;
+        pendingBreakUnlock = true;
+        switchView("parent");
+      });
+
+      // Backup & Restore
+      document.getElementById("exportJsonBtn").addEventListener("click", exportBackupJSON);
+      document.getElementById("importJsonTrigger").addEventListener("click", () => {
+        document.getElementById("importJsonInput").click();
+      });
+      document.getElementById("importJsonInput").addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          importBackupJSON(e.target.files[0]);
+          e.target.value = "";
+        }
+      });
+
+      document.getElementById("resetProgressBtn").addEventListener("click", () => {
+        if (confirm(t("resetConfirm"))) {
+          state.stars = 0;
+          state.correctCount = 0;
+          state.attemptCount = 0;
+          state.playsByModule = { abc: 0, colors: 0, math: 0, memory: 0, spell: 0, doodle: 0 };
+          saveState();
+          refreshAllUI();
+          showToast(t("resetDone"));
+        }
+      });
+    }
+
+    function registerPWA() {
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {
+            // Works seamlessly even if opened via file:// without SW
+          });
+        });
+      }
+    }
+
+    // Boot Application
+    state.timerMinutes = 0;
+    bindEvents();
+    refreshAllUI();
+    registerPWA();
+  </script>
+</body>
+</html>
